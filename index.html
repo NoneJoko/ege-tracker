@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Подготовка к ЕГЭ-2028 — Трекер</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            bgDeep: '#0d1117',
+            bgCard: '#111827',
+            accentBlue: '#3b82f6',
+            accentAmber: '#eab308',
+            accentGreen: '#10b981',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Убираем стандартные стрелки у числовых полей для чистого мобильного интерфейса */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    body {
+      background-color: #0d1117;
+      color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Плавное появление вкладок */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-animate {
+      animation: fadeIn 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen pb-28 sm:pb-14">
+
+  <!-- Основной контейнер -->
+  <div class="w-full max-w-2xl mx-auto px-3 sm:px-6 pt-4 sm:pt-8">
+
+    <!-- Шапка с актуальной датой -->
+    <header class="mb-4 sm:mb-6">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-400 bg-blue-500/10 border border-blue-500/20 rounded-full px-2.5 py-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
+              <span id="currentDateBadge">Сегодня: ...</span>
+            </div>
+            <!-- Компактный индикатор статуса облачной синхронизации -->
+            <div id="syncStatusPill" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-gray-300 bg-[#161e2e] border border-gray-700/80 rounded-full px-2.5 py-1 transition-colors">
+              <span>⏳</span>
+              <span>Подключение...</span>
+            </div>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            Подготовка к ЕГЭ-2028
+          </h1>
+          <p class="text-xs sm:text-sm text-gray-400 mt-0.5">
+            Свободный учёт часов, книг и пробников — синхронизация с облаком
+          </p>
+        </div>
+        <div class="shrink-0 flex items-center gap-1.5">
+          <button
+            id="refreshCloudBtn"
+            type="button"
+            title="Обновить данные из облака Supabase"
+            class="text-xs font-medium text-gray-300 hover:text-blue-400 bg-[#161e2e] hover:bg-blue-500/10 border border-gray-800 hover:border-blue-500/30 rounded-xl px-2.5 py-2 transition active:scale-95"
+          >
+            ↻
+          </button>
+          <button
+            id="resetBtn"
+            type="button"
+            title="Сбросить к начальным данным"
+            class="text-xs font-medium text-gray-400 hover:text-red-400 bg-[#161e2e] hover:bg-red-500/10 border border-gray-800 hover:border-red-500/30 rounded-xl px-3 py-2 transition active:scale-95"
+          >
+            Сброс
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Верхний переключатель вкладок (ПК / планшеты) -->
+    <nav class="hidden sm:grid grid-cols-3 gap-2 bg-[#111827] border border-gray-800 p-1.5 rounded-2xl mb-6">
+      <button
+        type="button"
+        data-tab="overview"
+        class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2"
+      >
+        <span>📊</span> Общее
+      </button>
+      <button
+        type="button"
+        data-tab="plan"
+        class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2"
+      >
+        <span>📅</span> План
+      </button>
+      <button
+        type="button"
+        data-tab="books"
+        class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2"
+      >
+        <span>📚</span> Книги и Пробники
+      </button>
+    </nav>
+
+    <!-- ========================= -->
+    <!-- ВКЛАДКА 1: ОБЩЕЕ          -->
+    <!-- ========================= -->
+    <section id="tab-overview" class="space-y-5 tab-animate">
+      <!-- Две главные карточки статистики -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-[#111827] border border-gray-800/90 rounded-2xl p-4 shadow-lg relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#3b82f6] to-[#60a5fa]"></div>
+          <div class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-gray-400">
+            Всего часов
+          </div>
+          <div id="overviewTotalHours" class="text-3xl sm:text-4xl font-extrabold text-[#3b82f6] mt-1.5 tabular-nums">
+            0,0
+          </div>
+          <div id="overviewSessionsCount" class="text-[11px] text-gray-500 mt-1">
+            0 записей в плане
+          </div>
+        </div>
+
+        <div class="bg-[#111827] border border-gray-800/90 rounded-2xl p-4 shadow-lg relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#eab308] to-[#facc15]"></div>
+          <div class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-gray-400">
+            Дней до ЕГЭ-2028
+          </div>
+          <div id="overviewDaysLeft" class="text-3xl sm:text-4xl font-extrabold text-white mt-1.5 tabular-nums">
+            —
+          </div>
+          <div class="text-[11px] text-gray-500 mt-1">
+            до 29 мая 2028 г.
+          </div>
+        </div>
+      </div>
+
+      <!-- Секция: Сейчас в процессе -->
+      <div class="bg-[#111827] border border-gray-800 rounded-2xl p-4 shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6]"></span>
+            Сейчас в процессе
+          </h2>
+          <span id="inProgressCountBadge" class="text-xs font-semibold text-blue-400 bg-blue-500/10 border border-blue-500/20 px-2.5 py-0.5 rounded-full">
+            0
+          </span>
+        </div>
+        <div id="overviewInProgressList" class="space-y-3"></div>
+      </div>
+
+      <!-- Секция: Прочитано -->
+      <div class="bg-[#111827] border border-gray-800 rounded-2xl p-4 shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#10b981]"></span>
+            Прочитано (100%)
+          </h2>
+          <span id="completedCountBadge" class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">
+            0
+          </span>
+        </div>
+        <div id="overviewCompletedList" class="space-y-2"></div>
+      </div>
+
+      <!-- Секция: Краткая сводка последних баллов за пробники -->
+      <div class="bg-[#111827] border border-gray-800 rounded-2xl p-4 shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#eab308]"></span>
+            Последний пробник
+          </h2>
+          <span id="latestMockDate" class="text-xs font-medium text-gray-400">
+            Нет данных
+          </span>
+        </div>
+        <div id="overviewLatestMock" class="grid grid-cols-4 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ========================= -->
+    <!-- ВКЛАДКА 2: ПЛАН           -->
+    <!-- ========================= -->
+    <section id="tab-plan" class="hidden space-y-4 tab-animate">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-white">Журнал занятий</h2>
+          <p class="text-xs text-gray-400">Без лимитов: пиши, чем занимался, и вбивай часы сам</p>
+        </div>
+        <button
+          id="openAddPlanBtn"
+          type="button"
+          class="bg-[#3b82f6] hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-md shadow-blue-500/20 transition active:scale-95 flex items-center gap-1.5"
+        >
+          <span>+</span> Добавить день / запись
+        </button>
+      </div>
+
+      <!-- Список дней/записей (генерируется через JS) -->
+      <div id="planList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ========================= -->
+    <!-- ВКЛАДКА 3: КНИГИ И ПРОБНИКИ -->
+    <!-- ========================= -->
+    <section id="tab-books" class="hidden space-y-6 tab-animate">
+      <!-- Раздел 1: Книги для сочинения -->
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#3b82f6]/20 text-[#3b82f6] text-xs font-extrabold">1</span>
+              Книги для сочинения
+            </h2>
+            <p class="text-xs text-gray-400 mt-0.5">Статус мгновенно обновляется во вкладке «Общее»</p>
+          </div>
+          <button
+            id="openAddBookBtn"
+            type="button"
+            class="shrink-0 bg-[#161f30] hover:bg-[#1f2c44] border border-gray-700 text-blue-400 text-xs font-semibold px-3 py-2 rounded-xl transition active:scale-95"
+          >
+            + Добавить книгу
+          </button>
+        </div>
+        <div id="booksList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Раздел 2: Журнал пробников -->
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#eab308]/20 text-[#eab308] text-xs font-extrabold">2</span>
+              Баллы за пробники ЕГЭ-2028
+            </h2>
+            <p class="text-xs text-gray-400 mt-0.5">Сумма считается автоматически</p>
+          </div>
+          <button
+            id="openAddMockBtn"
+            type="button"
+            class="shrink-0 bg-[#161f30] hover:bg-[#1f2c44] border border-gray-700 text-amber-400 text-xs font-semibold px-3 py-2 rounded-xl transition active:scale-95"
+          >
+            + Добавить пробник
+          </button>
+        </div>
+
+        <div class="bg-[#111827] border border-gray-800 rounded-2xl overflow-hidden shadow-lg">
+          <div class="grid grid-cols-12 gap-2 px-3 sm:px-4 py-2.5 bg-[#161f30] border-b border-gray-800 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+            <div class="col-span-4">Дата</div>
+            <div class="col-span-2 text-center text-blue-400">Инф.</div>
+            <div class="col-span-2 text-center text-amber-400">Рус.</div>
+            <div class="col-span-2 text-center text-emerald-400">Мат.</div>
+            <div class="col-span-2 text-center">Σ</div>
+          </div>
+          <div id="mocksList" class="divide-y divide-gray-800/80"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Фиксированная нижняя панель вкладок для мобильных -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0d1117]/95 backdrop-blur-md border-t border-gray-800 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <div class="grid grid-cols-3 gap-1.5 max-w-md mx-auto">
+      <button
+        type="button"
+        data-tab="overview"
+        class="tab-btn py-2 px-1 rounded-xl text-[11px] font-semibold transition flex flex-col items-center justify-center gap-0.5"
+      >
+        <span class="text-base leading-none">📊</span>
+        <span>Общее</span>
+      </button>
+      <button
+        type="button"
+        data-tab="plan"
+        class="tab-btn py-2 px-1 rounded-xl text-[11px] font-semibold transition flex flex-col items-center justify-center gap-0.5"
+      >
+        <span class="text-base leading-none">📅</span>
+        <span>План</span>
+      </button>
+      <button
+        type="button"
+        data-tab="books"
+        class="tab-btn py-2 px-1 rounded-xl text-[11px] font-semibold transition flex flex-col items-center justify-center gap-0.5"
+      >
+        <span class="text-base leading-none">📚</span>
+        <span>Книги и Пробн.</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- МОДАЛЬНОЕ ОКНО: Добавить день / запись в План -->
+  <div id="addPlanModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-gray-800 rounded-2xl p-5 w-full max-w-sm shadow-2xl">
+      <h3 class="text-base font-bold text-white mb-4">Новая запись в плане</h3>
+      <form id="addPlanForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Дата</label>
+          <input id="newPlanDate" type="date" required class="w-full bg-[#0d1117] border border-gray-700 focus:border-[#3b82f6] rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Чем занимался</label>
+          <input id="newPlanTask" type="text" placeholder="Например: Информатика: №26–27" required class="w-full bg-[#0d1117] border border-gray-700 focus:border-[#3b82f6] rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" data-quick-tag="Информатика" class="quick-tag text-[11px] bg-blue-500/15 text-blue-300 border border-blue-500/30 rounded-lg px-2 py-1 hover:bg-blue-500/25">+ Информатика</button>
+            <button type="button" data-quick-tag="Математика" class="quick-tag text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 rounded-lg px-2 py-1 hover:bg-emerald-500/25">+ Математика</button>
+            <button type="button" data-quick-tag="Русский" class="quick-tag text-[11px] bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded-lg px-2 py-1 hover:bg-amber-500/25">+ Русский</button>
+            <button type="button" data-quick-tag="Книга" class="quick-tag text-[11px] bg-purple-500/15 text-purple-300 border border-purple-500/30 rounded-lg px-2 py-1 hover:bg-purple-500/25">+ Книга</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Отработано часов</label>
+          <input id="newPlanHours" type="number" step="0.5" min="0" inputmode="decimal" placeholder="0" class="w-full bg-[#0d1117] border border-gray-700 focus:border-[#3b82f6] rounded-xl px-3 py-2.5 text-sm text-white outline-none tabular-nums" />
+        </div>
+        <div class="flex gap-2 justify-end pt-2">
+          <button type="button" data-close-modal="addPlanModal" class="px-4 py-2 rounded-xl text-sm font-medium bg-gray-800 text-gray-200 hover:bg-gray-700 transition">Отмена</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#3b82f6] text-white hover:bg-blue-500 transition">Добавить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: Добавить книгу -->
+  <div id="addBookModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-gray-800 rounded-2xl p-5 w-full max-w-sm shadow-2xl">
+      <h3 class="text-base font-bold text-white mb-4">Добавить книгу</h3>
+      <form id="addBookForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Название</label>
+          <input id="newBookTitle" type="text" placeholder="«Герой нашего времени»" required class="w-full bg-[#0d1117] border border-gray-700 focus:border-[#3b82f6] rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Автор</label>
+          <input id="newBookAuthor" type="text" placeholder="Лермонтов" required class="w-full bg-[#0d1117] border border-gray-700 focus:border-[#3b82f6] rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-1">Всего страниц</label>
+            <input id="newBookTotal" type="number" min="1" inputmode="numeric" required placeholder="200" class="w-full bg-[#0d1117] border border-gray-700 focus:border-[#3b82f6] rounded-xl px-3 py-2.5 text-sm text-white outline-none tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-1">Прочитано</label>
+            <input id="newBookRead" type="number" min="0" inputmode="numeric" value="0" class="w-full bg-[#0d1117] border border-gray-700 focus:border-[#3b82f6] rounded-xl px-3 py-2.5 text-sm text-white outline-none tabular-nums" />
+          </div>
+        </div>
+        <div class="flex gap-2 justify-end pt-2">
+          <button type="button" data-close-modal="addBookModal" class="px-4 py-2 rounded-xl text-sm font-medium bg-gray-800 text-gray-200 hover:bg-gray-700 transition">Отмена</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#3b82f6] text-white hover:bg-blue-500 transition">Добавить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: Добавить пробник -->
+  <div id="addMockModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-gray-800 rounded-2xl p-5 w-full max-w-sm shadow-2xl">
+      <h3 class="text-base font-bold text-white mb-4">Добавить пробник</h3>
+      <form id="addMockForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Дата пробника</label>
+          <input id="newMockDate" type="date" required class="w-full bg-[#0d1117] border border-gray-700 focus:border-[#eab308] rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-medium text-blue-400 mb-1">Инф.</label>
+            <input id="newMockInf" type="number" min="0" max="100" inputmode="numeric" placeholder="—" class="w-full bg-[#0d1117] border border-gray-700 focus:border-[#3b82f6] rounded-xl px-2 py-2 text-center text-sm text-white outline-none tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-amber-400 mb-1">Рус.</label>
+            <input id="newMockRus" type="number" min="0" max="100" inputmode="numeric" placeholder="—" class="w-full bg-[#0d1117] border border-gray-700 focus:border-[#eab308] rounded-xl px-2 py-2 text-center text-sm text-white outline-none tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-emerald-400 mb-1">Мат.</label>
+            <input id="newMockMat" type="number" min="0" max="100" inputmode="numeric" placeholder="—" class="w-full bg-[#0d1117] border border-gray-700 focus:border-[#10b981] rounded-xl px-2 py-2 text-center text-sm text-white outline-none tabular-nums" />
+          </div>
+        </div>
+        <div class="flex gap-2 justify-end pt-2">
+          <button type="button" data-close-modal="addMockModal" class="px-4 py-2 rounded-xl text-sm font-medium bg-gray-800 text-gray-200 hover:bg-gray-700 transition">Отмена</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#eab308] text-[#111827] hover:bg-yellow-400 transition">Добавить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: Подтверждение сброса -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-gray-800 rounded-2xl p-5 w-full max-w-sm shadow-2xl">
+      <h3 class="text-base font-bold text-white mb-2">Сбросить все данные?</h3>
+      <p class="text-sm text-gray-400 mb-5">
+        Трекер вернётся к исходным данным со скриншотов (14–17 декабря 2026, книги и пробники). Текущий день добавится автоматически.
+      </p>
+      <div class="flex gap-2 justify-end">
+        <button type="button" data-close-modal="resetModal" class="px-4 py-2 rounded-xl text-sm font-medium bg-gray-800 text-gray-200 hover:bg-gray-700 transition">Отмена</button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 text-white hover:bg-red-500 transition">Сбросить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление -->
+  <div id="toast" class="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
+    <div class="bg-[#10b981] text-[#052e16] font-semibold text-xs px-3.5 py-2 rounded-full shadow-lg">
+      Сохранено
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ege_2028_tracker_v2';
+    const EXAM_DATE_ISO = '2028-05-29'; // Ориентировочная дата начала ЕГЭ-2028
+
+    // Конфигурация Supabase REST API
+    const SUPABASE_URL = 'https://tueotfbcgvpifhqszxlx.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_7pHtjTEwd8EMDnaVKUI1BA_GK99Jk8V';
+    const SUPABASE_TABLE = 'tracker_state';
+    const SUPABASE_ROW_ID = 'main';
+
+    let cloudSaveTimer = null;
+    let isCloudSyncing = false;
+
+    // Расчёт количества дней до ЕГЭ-2028
+    function getDaysLeft() {
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const [y, m, d] = EXAM_DATE_ISO.split('-').map(Number);
+      const examDate = new Date(y, m - 1, d);
+      const diffMs = examDate - todayMidnight;
+      return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+    }
+
+    // Красивое форматирование даты для шапки
+    function formatFullRuDate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const date = new Date(y, m - 1, d);
+      return date.toLocaleDateString('ru-RU', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+    }
+
+    // Короткое форматирование даты ДД.ММ.ГГГГ
+    function formatShortRuDate(iso) {
+      if (!iso || !iso.includes('-')) return iso || '';
+      const [y, m, d] = iso.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+    // День недели по ISO-дате
+    function getWeekdayShort(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const date = new Date(y, m - 1, d);
+      return date.toLocaleDateString('ru-RU', { weekday: 'short' });
+    }
+
+    // Начальные данные (со скриншотов пользователя)
+    const INITIAL_STATE = {
+      activeTab: 'overview',
+      plan: [
+        { id: 1700000000004, dateISO: '2026-12-17', task: 'Информатика: № 19–25', hours: 0.5 },
+        { id: 1700000000003, dateISO: '2026-12-16', task: 'Математика + Книга (смена)', hours: 6.5 },
+        { id: 1700000000002, dateISO: '2026-12-15', task: 'Информатика: код (№ 1–17) + Книга', hours: 2.5 },
+        { id: 1700000000001, dateISO: '2026-12-14', task: 'Русский + Книга (смена)', hours: 6.5 },
+      ],
+      books: [
+        { id: 1, title: '«Капитанская дочка»', author: 'Пушкин', total: 95, read: 95 },
+        { id: 2, title: '«Обломов»', author: 'Гончаров', total: 520, read: 0 },
+        { id: 3, title: '«Отцы и дети»', author: 'Тургенев', total: 240, read: 0 },
+        { id: 4, title: '«Преступление и наказание»', author: 'Достоевский', total: 541, read: 36 },
+        { id: 5, title: '«Война и мир»', author: 'Толстой', total: 1300, read: 0 },
+        { id: 6, title: '«Судьба человека»', author: 'Шолохов', total: 35, read: 0 },
+        { id: 7, title: '«Матрёнин двор»', author: 'Солженицын', total: 40, read: 0 },
+        { id: 8, title: '«Уроки французского»', author: 'Распутин', total: 30, read: 0 },
+        { id: 9, title: '«Телеграмма»', author: 'Паустовский', total: 15, read: 0 },
+      ],
+      mocks: [
+        { id: 1, dateISO: '2026-12-16', inf: '', rus: 34, mat: 70 },
+        { id: 2, dateISO: '2026-12-28', inf: '', rus: '', mat: '' },
+        { id: 3, dateISO: '2027-01-11', inf: '', rus: '', mat: '' },
+        { id: 4, dateISO: '2027-01-25', inf: '', rus: '', mat: '' },
+        { id: 5, dateISO: '2027-02-08', inf: '', rus: '', mat: '' },
+        { id: 6, dateISO: '2027-02-22', inf: '', rus: '', mat: '' },
+      ],
+    };
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return clone(INITIAL_STATE);
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.plan) || !Array.isArray(parsed.books) || !Array.isArray(parsed.mocks)) {
+          return clone(INITIAL_STATE);
+        }
+        return parsed;
+      } catch (e) {
+        return clone(INITIAL_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Ошибка сохранения в localStorage:', e);
+      }
+      scheduleCloudSave();
+    }
+
+    // Обновление индикатора статуса синхронизации в шапке
+    function setSyncStatus(mode, customText) {
+      const pill = document.getElementById('syncStatusPill');
+      if (!pill) return;
+
+      if (mode === 'synced') {
+        pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-2.5 py-1 transition-colors';
+        pill.innerHTML = `<span>☁️</span><span>${customText || 'Синхронизировано'}</span>`;
+      } else if (mode === 'saving') {
+        pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-full px-2.5 py-1 transition-colors';
+        pill.innerHTML = `<span>⏳</span><span>${customText || 'Сохраняю...'}</span>`;
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold text-orange-300 bg-orange-500/10 border border-orange-500/30 rounded-full px-2.5 py-1 transition-colors';
+        pill.innerHTML = `<span>⚠️</span><span>${customText || 'Офлайн / только локально'}</span>`;
+      }
+    }
+
+    // Отложенная отправка изменений в Supabase (debounce ~600 мс)
+    function scheduleCloudSave() {
+      setSyncStatus('saving', 'Сохраняю...');
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(() => {
+        pushToSupabase();
+      }, 600);
+    }
+
+    // Отправка текущего state в Supabase (UPSERT по id='main')
+    async function pushToSupabase() {
+      if (isCloudSyncing) return;
+      isCloudSyncing = true;
+      setSyncStatus('saving', 'Сохраняю...');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=id`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates,return=minimal',
+          },
+          body: JSON.stringify({
+            id: SUPABASE_ROW_ID,
+            data: state,
+            updated_at: new Date().toISOString(),
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSyncStatus('synced', 'Синхронизировано');
+      } catch (err) {
+        console.warn('Не удалось сохранить в Supabase:', err);
+        setSyncStatus('offline', 'Офлайн / только локально');
+      } finally {
+        isCloudSyncing = false;
+      }
+    }
+
+    // Загрузка данных из Supabase при старте или ручном обновлении
+    async function loadFromSupabase(showFeedback = false) {
+      setSyncStatus('saving', 'Загрузка...');
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${SUPABASE_ROW_ID}&select=data,updated_at`,
+          {
+            method: 'GET',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': `Bearer ${SUPABASE_KEY}`,
+            },
+          }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
+          const remote = rows[0].data;
+          if (remote && Array.isArray(remote.plan) && Array.isArray(remote.books) && Array.isArray(remote.mocks)) {
+            state = remote;
+            ensureTodayEntry();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderHeader();
+            renderOverview();
+            renderPlan();
+            renderBooks();
+            renderMocks();
+            setActiveTab(state.activeTab || 'overview');
+            setSyncStatus('synced', 'Синхронизировано');
+            if (showFeedback) showToast('Обновлено из облака');
+            return;
+          }
+        }
+
+        // Если строки в облаке ещё нет — отправляем начальное состояние в Supabase
+        await pushToSupabase();
+        if (showFeedback) showToast('Данные отправлены в облако');
+      } catch (err) {
+        console.warn('Ошибка загрузки из Supabase:', err);
+        setSyncStatus('offline', 'Офлайн / только локально');
+        if (showFeedback) showToast('Нет связи с облаком');
+      }
+    }
+
+    function sortPlanDescending() {
+      state.plan.sort((a, b) => {
+        if (a.dateISO === b.dateISO) return b.id - a.id;
+        return b.dateISO.localeCompare(a.dateISO);
+      });
+    }
+
+    function formatHours(num) {
+      return Number(num || 0).toFixed(1).replace('.', ',');
+    }
+
+    function parseFlexibleFloat(val) {
+      if (val === '' || val === null || val === undefined) return '';
+      const normalized = String(val).replace(',', '.').trim();
+      const parsed = parseFloat(normalized);
+      return Number.isNaN(parsed) || parsed < 0 ? '' : parsed;
+    }
+
+    let state = loadState();
+    ensureTodayEntry();
+
+    // Тост-уведомление
+    let toastTimer = null;
+    function showToast(text = 'Сохранено') {
+      const toast = document.getElementById('toast');
+      toast.firstElementChild.textContent = text;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 1100);
+    }
+
+    // Экранирование HTML для безопасности
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Обновление шапки (сегодняшняя дата)
+    function renderHeader() {
+      const todayISO = getTodayISO();
+      document.getElementById('currentDateBadge').textContent = `Сегодня: ${formatFullRuDate(todayISO)}`;
+    }
+
+    // Расчёт суммы пробника
+    function calcMockSum(m) {
+      const inf = parseFloat(m.inf);
+      const rus = parseFloat(m.rus);
+      const mat = parseFloat(m.mat);
+      if (Number.isNaN(inf) && Number.isNaN(rus) && Number.isNaN(mat)) return null;
+      return (Number.isNaN(inf) ? 0 : inf) + (Number.isNaN(rus) ? 0 : rus) + (Number.isNaN(mat) ? 0 : mat);
+    }
+
+    // Рендер вкладки «Общее»
+    function renderOverview() {
+      // 1. Всего часов и дней до ЕГЭ
+      const totalHours = state.plan.reduce((sum, item) => {
+        const h = parseFloat(item.hours);
+        return sum + (Number.isNaN(h) ? 0 : h);
+      }, 0);
+      document.getElementById('overviewTotalHours').textContent = formatHours(totalHours);
+      const filledCount = state.plan.filter((item) => item.task.trim() !== '' || (item.hours !== '' && Number(item.hours) > 0)).length;
+      document.getElementById('overviewSessionsCount').textContent = `${filledCount} активных записей`;
+      document.getElementById('overviewDaysLeft').textContent = getDaysLeft();
+
+      // 2. Книги в процессе (> 0% и < 100%)
+      const inProgress = state.books.filter((b) => {
+        const pct = (b.read / b.total) * 100;
+        return b.read > 0 && pct < 100;
+      });
+      document.getElementById('inProgressCountBadge').textContent = inProgress.length;
+      const inProgressContainer = document.getElementById('overviewInProgressList');
+      if (inProgress.length === 0) {
+        inProgressContainer.innerHTML = `<div class="text-xs text-gray-500 py-2">Пока нет книг в процессе чтения. Открой «Книги и Пробники» и впиши страницы.</div>`;
+      } else {
+        inProgressContainer.innerHTML = inProgress.map((b) => {
+          const pct = Math.min(100, Math.round((b.read / b.total) * 100));
+          return `
+            <div class="bg-[#0d1117] border border-gray-800 rounded-xl p-3">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="text-sm font-semibold text-white truncate">
+                  ${escapeHtml(b.title)} <span class="text-xs font-normal text-gray-400">(${escapeHtml(b.author)})</span>
+                </div>
+                <span class="shrink-0 text-xs font-bold text-blue-400 tabular-nums">${pct}%</span>
+              </div>
+              <div class="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
+                <div class="h-full bg-[#3b82f6] rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+              <div class="text-[11px] text-gray-400 mt-1.5 tabular-nums">
+                Прочитано <span class="text-gray-200 font-semibold">${b.read}</span> из ${b.total} стр.
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 3. Прочитано (100%)
+      const completed = state.books.filter((b) => b.total > 0 && b.read >= b.total);
+      document.getElementById('completedCountBadge').textContent = completed.length;
+      const completedContainer = document.getElementById('overviewCompletedList');
+      if (completed.length === 0) {
+        completedContainer.innerHTML = `<div class="text-xs text-gray-500 py-2">Пока нет полностью прочитанных книг.</div>`;
+      } else {
+        completedContainer.innerHTML = completed.map((b) => `
+          <div class="flex items-center justify-between gap-2 bg-[#10b981]/10 border border-[#10b981]/30 rounded-xl px-3 py-2.5">
+            <div class="text-sm font-semibold text-emerald-200 truncate">
+              ${escapeHtml(b.title)} <span class="text-xs font-normal text-emerald-400/80">(${escapeHtml(b.author)})</span>
+            </div>
+            <span class="shrink-0 text-[10px] font-bold uppercase tracking-wider bg-[#10b981]/20 text-emerald-300 border border-[#10b981]/30 px-2 py-0.5 rounded-full">
+              100% ✓
+            </span>
+          </div>
+        `).join('');
+      }
+
+      // 4. Последний заполненный пробник
+      const mocksWithScores = state.mocks
+        .filter((m) => calcMockSum(m) !== null)
+        .sort((a, b) => b.dateISO.localeCompare(a.dateISO));
+      const latestMock = mocksWithScores[0];
+      const latestContainer = document.getElementById('overviewLatestMock');
+      const latestDateEl = document.getElementById('latestMockDate');
+
+      if (!latestMock) {
+        latestDateEl.textContent = 'Нет баллов';
+        latestContainer.innerHTML = `<div class="col-span-4 text-xs text-gray-500 py-1">Пока не введено ни одного балла за пробники.</div>`;
+      } else {
+        const sum = calcMockSum(latestMock);
+        latestDateEl.textContent = formatShortRuDate(latestMock.dateISO);
+        latestContainer.innerHTML = `
+          <div class="bg-[#0d1117] border border-gray-800 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-semibold text-blue-400 uppercase">Инф.</div>
+            <div class="text-lg font-extrabold text-white mt-0.5 tabular-nums">${latestMock.inf === '' ? '—' : latestMock.inf}</div>
+          </div>
+          <div class="bg-[#0d1117] border border-gray-800 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-semibold text-amber-400 uppercase">Рус.</div>
+            <div class="text-lg font-extrabold text-white mt-0.5 tabular-nums">${latestMock.rus === '' ? '—' : latestMock.rus}</div>
+          </div>
+          <div class="bg-[#0d1117] border border-gray-800 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-semibold text-emerald-400 uppercase">Мат.</div>
+            <div class="text-lg font-extrabold text-white mt-0.5 tabular-nums">${latestMock.mat === '' ? '—' : latestMock.mat}</div>
+          </div>
+          <div class="bg-[#eab308]/10 border border-[#eab308]/30 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-semibold text-amber-300 uppercase">Сумма</div>
+            <div class="text-lg font-extrabold text-amber-300 mt-0.5 tabular-nums">${sum}</div>
+          </div>
+        `;
+      }
+    }
+
+    // Рендер вкладки «План» (без лимитов, свободный ввод занятий и часов)
+    function renderPlan() {
+      const container = document.getElementById('planList');
+      const todayISO = getTodayISO();
+      container.innerHTML = '';
+
+      state.plan.forEach((entry) => {
+        const isToday = entry.dateISO === todayISO;
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border p-3.5 sm:p-4 transition-colors ${
+          isToday
+            ? 'bg-[#3b82f6]/[0.08] border-[#3b82f6]/50 shadow-lg shadow-blue-500/5'
+            : 'bg-[#111827] border-gray-800 hover:border-gray-700'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-bold ${isToday ? 'text-blue-300' : 'text-gray-200'} tabular-nums">
+                ${formatShortRuDate(entry.dateISO)}
+              </span>
+              <span class="text-xs text-gray-500 capitalize">${getWeekdayShort(entry.dateISO)}</span>
+              ${isToday ? '<span class="text-[10px] font-bold uppercase tracking-wider bg-[#3b82f6]/20 text-blue-300 border border-[#3b82f6]/40 px-2 py-0.5 rounded-full">Сегодня</span>' : ''}
+            </div>
+            <button
+              type="button"
+              data-delete-plan="${entry.id}"
+              title="Удалить запись"
+              class="delete-plan-btn text-gray-600 hover:text-red-400 text-xs px-2 py-1 rounded-lg hover:bg-red-500/10 transition"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <input
+              type="text"
+              placeholder="Чем занимался? (например: Информатика, Книга...)"
+              value="${escapeHtml(entry.task)}"
+              data-plan-task="${entry.id}"
+              class="plan-task-input flex-1 min-w-0 bg-[#0d1117] border border-gray-700/90 focus:border-[#3b82f6] rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-gray-500 outline-none transition"
+            />
+            <div class="shrink-0 flex items-center gap-1.5">
+              <input
+                type="number"
+                step="0.5"
+                min="0"
+                inputmode="decimal"
+                placeholder="0"
+                value="${entry.hours === '' ? '' : entry.hours}"
+                data-plan-hours="${entry.id}"
+                class="plan-hours-input w-16 text-center bg-[#0d1117] border border-gray-700/90 focus:border-[#eab308] text-amber-300 font-bold rounded-xl py-2 px-1 text-xs sm:text-sm outline-none transition tabular-nums"
+              />
+              <span class="text-xs font-medium text-gray-500">ч</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      // Слушатели текстового поля активности
+      container.querySelectorAll('.plan-task-input').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const id = Number(e.target.dataset.planTask);
+          const item = state.plan.find((x) => x.id === id);
+          if (!item) return;
+          item.task = e.target.value;
+          saveState();
+          renderOverview();
+        });
+        input.addEventListener('change', () => showToast('Запись сохранена'));
+      });
+
+      // Слушатели поля часов
+      container.querySelectorAll('.plan-hours-input').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const id = Number(e.target.dataset.planHours);
+          const item = state.plan.find((x) => x.id === id);
+          if (!item) return;
+          item.hours = parseFlexibleFloat(e.target.value);
+          saveState();
+          renderOverview();
+        });
+        input.addEventListener('change', () => showToast('Часы сохранены'));
+      });
+
+      // Удаление записи
+      container.querySelectorAll('.delete-plan-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const id = Number(e.target.dataset.deletePlan);
+          state.plan = state.plan.filter((x) => x.id !== id);
+          saveState();
+          renderPlan();
+          renderOverview();
+          showToast('Запись удалена');
+        });
+      });
+    }
+
+    // Рендер книг
+    function renderBooks() {
+      const container = document.getElementById('booksList');
+      container.innerHTML = '';
+
+      state.books.forEach((book) => {
+        const readVal = Math.max(0, Number(book.read) || 0);
+        const pct = book.total > 0 ? Math.min(100, Math.round((readVal / book.total) * 100)) : 0;
+        const isDone = pct >= 100;
+
+        const card = document.createElement('div');
+        card.id = `book-card-${book.id}`;
+        card.className = `rounded-2xl border p-3.5 sm:p-4 transition-colors ${
+          isDone
+            ? 'bg-[#10b981]/10 border-[#10b981]/40'
+            : 'bg-[#111827] border-gray-800 hover:border-gray-700'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm sm:text-base font-bold ${isDone ? 'text-emerald-300' : 'text-white'}">
+                  ${escapeHtml(book.title)}
+                </span>
+                <span class="text-xs text-gray-400">(${escapeHtml(book.author)})</span>
+                ${isDone ? '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#10b981]/20 text-emerald-300">Готово</span>' : ''}
+              </div>
+              <div class="mt-2.5 flex items-center gap-2.5">
+                <div class="flex-1 h-2 bg-gray-800 rounded-full overflow-hidden">
+                  <div
+                    class="book-bar h-full rounded-full transition-all duration-300 ${isDone ? 'bg-[#10b981]' : 'bg-[#3b82f6]'}"
+                    style="width: ${pct}%"
+                  ></div>
+                </div>
+                <span class="book-pct text-xs font-extrabold tabular-nums w-9 text-right ${isDone ? 'text-emerald-400' : 'text-gray-300'}">
+                  ${pct}%
+                </span>
+              </div>
+            </div>
+
+            <div class="shrink-0 flex flex-col items-end">
+              <div class="flex items-center gap-1.5">
+                <input
+                  type="number"
+                  min="0"
+                  max="${book.total}"
+                  inputmode="numeric"
+                  value="${readVal}"
+                  data-book-id="${book.id}"
+                  class="book-input w-16 text-center text-sm font-bold rounded-xl border py-1.5 px-1 outline-none transition tabular-nums ${
+                    isDone
+                      ? 'bg-[#10b981]/20 border-[#10b981]/50 text-emerald-300'
+                      : 'bg-[#0d1117] border-gray-700 text-blue-400 focus:border-[#3b82f6]'
+                  }"
+                />
+                <span class="text-xs text-gray-500 font-medium tabular-nums">/ ${book.total}</span>
+              </div>
+              <span class="text-[10px] text-gray-500 mt-1">стр.</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('.book-input').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const id = Number(e.target.dataset.bookId);
+          const book = state.books.find((b) => b.id === id);
+          if (!book) return;
+
+          const val = e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0);
+          book.read = val;
+          saveState();
+          renderOverview();
+
+          // Обновляем карточку без потери фокуса
+          const pct = book.total > 0 ? Math.min(100, Math.round((book.read / book.total) * 100)) : 0;
+          const isDone = pct >= 100;
+          const card = document.getElementById(`book-card-${id}`);
+          card.className = `rounded-2xl border p-3.5 sm:p-4 transition-colors ${
+            isDone
+              ? 'bg-[#10b981]/10 border-[#10b981]/40'
+              : 'bg-[#111827] border-gray-800 hover:border-gray-700'
+          }`;
+          const bar = card.querySelector('.book-bar');
+          bar.style.width = `${pct}%`;
+          bar.className = `book-bar h-full rounded-full transition-all duration-300 ${isDone ? 'bg-[#10b981]' : 'bg-[#3b82f6]'}`;
+          const pctEl = card.querySelector('.book-pct');
+          pctEl.textContent = `${pct}%`;
+          pctEl.className = `book-pct text-xs font-extrabold tabular-nums w-9 text-right ${isDone ? 'text-emerald-400' : 'text-gray-300'}`;
+        });
+        input.addEventListener('change', () => showToast('Страницы сохранены'));
+      });
+    }
+
+    // Рендер пробников
+    function renderMocks() {
+      const container = document.getElementById('mocksList');
+      container.innerHTML = '';
+
+      state.mocks.forEach((m) => {
+        const sum = calcMockSum(m);
+        const div = document.createElement('div');
+        div.id = `mock-row-${m.id}`;
+        div.className = 'grid grid-cols-12 gap-2 items-center px-3 sm:px-4 py-2.5 hover:bg-gray-800/30 transition-colors';
+
+        div.innerHTML = `
+          <div class="col-span-4 text-xs sm:text-sm font-semibold text-gray-200 tabular-nums">
+            ${formatShortRuDate(m.dateISO)}
+          </div>
+          <div class="col-span-2 flex justify-center">
+            <input
+              type="number"
+              min="0"
+              max="100"
+              inputmode="numeric"
+              placeholder="—"
+              value="${m.inf}"
+              data-mock-id="${m.id}"
+              data-field="inf"
+              class="mock-input w-full max-w-[54px] text-center text-xs sm:text-sm font-bold bg-[#0d1117] border border-gray-700 focus:border-[#3b82f6] text-blue-400 rounded-xl py-1.5 px-1 outline-none tabular-nums"
+            />
+          </div>
+          <div class="col-span-2 flex justify-center">
+            <input
+              type="number"
+              min="0"
+              max="100"
+              inputmode="numeric"
+              placeholder="—"
+              value="${m.rus}"
+              data-mock-id="${m.id}"
+              data-field="rus"
+              class="mock-input w-full max-w-[54px] text-center text-xs sm:text-sm font-bold bg-[#0d1117] border border-gray-700 focus:border-[#eab308] text-amber-300 rounded-xl py-1.5 px-1 outline-none tabular-nums"
+            />
+          </div>
+          <div class="col-span-2 flex justify-center">
+            <input
+              type="number"
+              min="0"
+              max="100"
+              inputmode="numeric"
+              placeholder="—"
+              value="${m.mat}"
+              data-mock-id="${m.id}"
+              data-field="mat"
+              class="mock-input w-full max-w-[54px] text-center text-xs sm:text-sm font-bold bg-[#0d1117] border border-gray-700 focus:border-[#10b981] text-emerald-400 rounded-xl py-1.5 px-1 outline-none tabular-nums"
+            />
+          </div>
+          <div class="mock-sum col-span-2 text-center text-xs sm:text-sm font-extrabold text-white tabular-nums">
+            ${sum === null ? '—' : sum}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      container.querySelectorAll('.mock-input').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const id = Number(e.target.dataset.mockId);
+          const field = e.target.dataset.field;
+          const item = state.mocks.find((x) => x.id === id);
+          if (!item) return;
+
+          item[field] = parseFlexibleFloat(e.target.value);
+          saveState();
+          renderOverview();
+
+          const sum = calcMockSum(item);
+          const row = document.getElementById(`mock-row-${id}`);
+          row.querySelector('.mock-sum').textContent = sum === null ? '—' : sum;
+        });
+        input.addEventListener('change', () => showToast('Баллы сохранены'));
+      });
+    }
+
+    // Переключение вкладок
+    function setActiveTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+
+      document.getElementById('tab-overview').classList.toggle('hidden', tabName !== 'overview');
+      document.getElementById('tab-plan').classList.toggle('hidden', tabName !== 'plan');
+      document.getElementById('tab-books').classList.toggle('hidden', tabName !== 'books');
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        const isMobileNav = Boolean(btn.closest('nav.sm\\:hidden'));
+        if (isMobileNav) {
+          btn.className = isActive
+            ? 'tab-btn py-2 px-1 rounded-xl text-[11px] font-semibold transition flex flex-col items-center justify-center gap-0.5 bg-[#3b82f6] text-white shadow-md shadow-blue-500/20'
+            : 'tab-btn py-2 px-1 rounded-xl text-[11px] font-semibold transition flex flex-col items-center justify-center gap-0.5 text-gray-400 hover:text-gray-200';
+        } else {
+          btn.className = isActive
+            ? 'tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-[#3b82f6] text-white shadow-md shadow-blue-500/20'
+            : 'tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-gray-400 hover:text-gray-200 hover:bg-gray-800/60';
+        }
+      });
+    }
+
+    // Навигация по вкладкам
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    });
+
+    // Универсальное закрытие модалок
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.closeModal).classList.add('hidden');
+      });
+    });
+
+    // Модалка: Добавить день / запись в План
+    document.getElementById('openAddPlanBtn').addEventListener('click', () => {
+      document.getElementById('newPlanDate').value = getTodayISO();
+      document.getElementById('newPlanTask').value = '';
+      document.getElementById('newPlanHours').value = '';
+      document.getElementById('addPlanModal').classList.remove('hidden');
+    });
+
+    // Быстрые теги для поля «Чем занимался»
+    document.querySelectorAll('.quick-tag').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById('newPlanTask');
+        const tag = btn.dataset.quickTag;
+        input.value = input.value.trim() ? `${input.value.trim()} + ${tag}` : tag;
+        input.focus();
+      });
+    });
+
+    document.getElementById('addPlanForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dateISO = document.getElementById('newPlanDate').value || getTodayISO();
+      const task = document.getElementById('newPlanTask').value.trim();
+      const hours = parseFlexibleFloat(document.getElementById('newPlanHours').value);
+
+      state.plan.unshift({
+        id: Date.now(),
+        dateISO,
+        task,
+        hours,
+      });
+      sortPlanDescending();
+      saveState();
+      renderPlan();
+      renderOverview();
+      document.getElementById('addPlanModal').classList.add('hidden');
+      showToast('Запись добавлена');
+    });
+
+    // Модалка: Добавить книгу
+    document.getElementById('openAddBookBtn').addEventListener('click', () => {
+      document.getElementById('addBookForm').reset();
+      document.getElementById('newBookRead').value = 0;
+      document.getElementById('addBookModal').classList.remove('hidden');
+    });
+
+    document.getElementById('addBookForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('newBookTitle').value.trim();
+      const author = document.getElementById('newBookAuthor').value.trim();
+      const total = Math.max(1, parseInt(document.getElementById('newBookTotal').value, 10) || 1);
+      const read = Math.max(0, parseInt(document.getElementById('newBookRead').value, 10) || 0);
+
+      state.books.push({
+        id: Date.now(),
+        title: title.startsWith('«') ? title : `«${title}»`,
+        author,
+        total,
+        read,
+      });
+      saveState();
+      renderBooks();
+      renderOverview();
+      document.getElementById('addBookModal').classList.add('hidden');
+      showToast('Книга добавлена');
+    });
+
+    // Модалка: Добавить пробник
+    document.getElementById('openAddMockBtn').addEventListener('click', () => {
+      document.getElementById('addMockForm').reset();
+      document.getElementById('newMockDate').value = getTodayISO();
+      document.getElementById('addMockModal').classList.remove('hidden');
+    });
+
+    document.getElementById('addMockForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dateISO = document.getElementById('newMockDate').value || getTodayISO();
+      const inf = parseFlexibleFloat(document.getElementById('newMockInf').value);
+      const rus = parseFlexibleFloat(document.getElementById('newMockRus').value);
+      const mat = parseFlexibleFloat(document.getElementById('newMockMat').value);
+
+      state.mocks.push({
+        id: Date.now(),
+        dateISO,
+        inf,
+        rus,
+        mat,
+      });
+      state.mocks.sort((a, b) => a.dateISO.localeCompare(b.dateISO));
+      saveState();
+      renderMocks();
+      renderOverview();
+      document.getElementById('addMockModal').classList.add('hidden');
+      showToast('Пробник добавлен');
+    });
+
+    // Сброс данных
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      document.getElementById('resetModal').classList.remove('hidden');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state = clone(INITIAL_STATE);
+      ensureTodayEntry();
+      saveState();
+      renderHeader();
+      renderOverview();
+      renderPlan();
+      renderBooks();
+      renderMocks();
+      setActiveTab('overview');
+      document.getElementById('resetModal').classList.add('hidden');
+      showToast('Данные сброшены');
+    });
+
+    // Ручное обновление данных из облака Supabase
+    document.getElementById('refreshCloudBtn').addEventListener('click', () => {
+      loadFromSupabase(true);
+    });
+
+    // Первый рендер (из localStorage) и автоматическая подгрузка из Supabase
+    renderHeader();
+    renderOverview();
+    renderPlan();
+    renderBooks();
+    renderMocks();
+    setActiveTab(state.activeTab || 'overview');
+    loadFromSupabase(false);
+  </script>
+</body>
+</html>
