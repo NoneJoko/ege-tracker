@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ЕГЭ-2028 Tracker</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --bg-glow-1: rgba(10, 132, 255, 0.14);
+      --bg-glow-2: rgba(94, 92, 230, 0.10);
+      --surface: rgba(28, 28, 30, 0.72);
+      --surface-elevated: rgba(44, 44, 46, 0.58);
+      --surface-solid: #1c1c1e;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f5f5f7;
+      --text-secondary: #8e8e93;
+      --blue: #0a84ff;
+      --indigo: #5e5ce6;
+      --green: #30d158;
+      --orange: #ff9f0a;
+      --red: #ff453a;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --blur: blur(28px) saturate(180%);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 45% at 15% -5%, var(--bg-glow-1), transparent 60%),
+        radial-gradient(ellipse 70% 40% at 90% 5%, var(--bg-glow-2), transparent 60%);
+      background-attachment: fixed;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    .container {
+      max-width: 580px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px 28px;
+    }
+
+    /* Top Status Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+    }
+    .status-pill.ok .status-dot { background: var(--green); box-shadow: 0 0 8px rgba(48, 209, 88, 0.7); }
+    .status-pill.ok { color: #d8f8e1; border-color: rgba(48, 209, 88, 0.28); }
+    .status-pill.err .status-dot { background: var(--orange); box-shadow: 0 0 8px rgba(255, 159, 10, 0.6); }
+    .status-pill.err { color: #ffe7bf; border-color: rgba(255, 159, 10, 0.3); }
+
+    .icon-actions { display: flex; gap: 6px; }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      color: var(--text);
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); background: var(--surface-elevated); }
+
+    /* Hero Title */
+    .hero { margin-bottom: 18px; }
+    .hero h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      background: linear-gradient(180deg, #ffffff 0%, #a1a1a6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      margin: 5px 0 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    /* Bento Grid */
+    .bento-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .bento-stat {
+      margin-bottom: 0;
+      padding: 16px 16px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 122px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bento-stat.accent-blue::after {
+      content: "";
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 90px; height: 90px;
+      background: radial-gradient(circle, rgba(10, 132, 255, 0.25), transparent 70%);
+      pointer-events: none;
+    }
+
+    .bento-stat.accent-orange::after {
+      content: "";
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 90px; height: 90px;
+      background: radial-gradient(circle, rgba(255, 159, 10, 0.22), transparent 70%);
+      pointer-events: none;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    .stat-value {
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 10px 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Buttons */
+    button, a.btn {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      border-radius: 14px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, opacity 0.14s ease, background 0.14s ease;
+    }
+    button:active, a.btn:active { transform: scale(0.96); opacity: 0.88; }
+
+    button.primary, a.btn.primary {
+      background: linear-gradient(135deg, #0a84ff, #5e5ce6);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(10, 132, 255, 0.28);
+    }
+
+    button.danger {
+      background: rgba(255, 69, 58, 0.14);
+      border-color: rgba(255, 69, 58, 0.28);
+      color: #ff6961;
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    /* Section Header inside Card */
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mini-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .mini-dot.blue { background: var(--blue); }
+    .mini-dot.green { background: var(--green); }
+    .mini-dot.orange { background: var(--orange); }
+    .mini-dot.indigo { background: var(--indigo); }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .badge.ok {
+      background: rgba(48, 209, 88, 0.14);
+      border-color: rgba(48, 209, 88, 0.3);
+      color: #6ee794;
+    }
+
+    /* Apple-style Highlight Card */
+    .ege-hero {
+      background: linear-gradient(155deg, rgba(10, 132, 255, 0.16), rgba(28, 28, 30, 0.78));
+      border-color: rgba(10, 132, 255, 0.28);
+    }
+
+    /* List Items */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 13px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-top: 8px;
+    }
+    .list-item:first-child { margin-top: 0; }
+    .item-main { min-width: 0; flex: 1; }
+    .item-title { font-size: 14px; font-weight: 600; letter-spacing: -0.015em; }
+    .item-meta { font-size: 12px; color: var(--text-secondary); margin-top: 3px; line-height: 1.35; }
+    .empty { font-size: 13px; color: var(--text-secondary); line-height: 1.45; }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 6px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #30d158, #63e6be);
+      transition: width 0.3s ease;
+    }
+    .progress-fill.blue {
+      background: linear-gradient(90deg, #0a84ff, #5e5ce6);
+    }
+
+    /* Forms & Inputs */
+    .form-grid { display: grid; gap: 9px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    input, select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: rgba(12, 12, 14, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 13px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+      background: rgba(20, 20, 24, 0.92);
+    }
+
+    .inline-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .inline-num {
+      width: 68px !important;
+      padding: 8px 6px !important;
+      text-align: center;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      border-radius: 11px;
+      background: rgba(0, 0, 0, 0.45);
+    }
+    .unit { font-size: 12px; color: var(--text-secondary); }
+
+    /* Task Chips */
+    .task-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .task-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+    .t-num { font-size: 11px; color: var(--text-secondary); }
+    .t-val { font-size: 14px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    /* Status Message & Raw JSON */
+    .status-msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      font-size: 12px;
+      line-height: 1.4;
+      display: none;
+    }
+    .status-msg.show { display: block; }
+    .status-msg.ok { background: rgba(48, 209, 88, 0.14); border: 1px solid rgba(48, 209, 88, 0.3); color: #8af0a8; }
+    .status-msg.err { background: rgba(255, 69, 58, 0.14); border: 1px solid rgba(255, 69, 58, 0.3); color: #ff8a82; }
+
+    pre.raw-json {
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 13px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: #c7c7cc;
+      overflow-x: auto;
+      max-height: 220px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Tabs */
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Floating Glass Tab Bar (iOS style) */
+    .tabbar-wrap {
+      position: fixed;
+      left: 0; right: 0;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      z-index: 30;
+      pointer-events: none;
+    }
+    .tabbar {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(28, 28, 30, 0.78);
+      backdrop-filter: blur(32px) saturate(200%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+    .tabbar button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    .tabbar button.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+    .tabbar .ico { font-size: 16px; line-height: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="pill-group">
+        <span class="status-pill" id="todayBadge">• Сегодня</span>
+        <span class="status-pill" id="syncBadge"><span class="status-dot"></span>Подключение...</span>
+      </div>
+      <div class="icon-actions">
+        <button class="icon-btn" id="refreshBtn" title="Обновить из облака">↻</button>
+        <button class="icon-btn" id="resetBtn" title="Сбросить данные">⌫</button>
+      </div>
+    </div>
+
+    <header class="hero">
+      <h1>ЕГЭ-2028</h1>
+      <p>Личный дашборд подготовки · облако и egge.fun</p>
+    </header>
+
+    <!-- ОБЩЕЕ -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="bento-2">
+        <div class="glass-card bento-stat accent-blue">
+          <div class="stat-label">Всего часов</div>
+          <div>
+            <div class="stat-value" id="totalHours">0,0</div>
+            <div class="stat-sub" id="totalPlans">0 записей</div>
+          </div>
+        </div>
+        <div class="glass-card bento-stat accent-orange">
+          <div class="stat-label">До экзамена</div>
+          <div>
+            <div class="stat-value" id="daysLeft">—</div>
+            <div class="stat-sub">до 29 мая 2028</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-row">
+        <a class="btn primary" href="https://ege.easysdam.ru" target="_blank" rel="noopener">Открыть egge.fun ↗</a>
+        <button id="quickSyncEgeBtn">↻ Обновить ege_pro</button>
+      </div>
+
+      <div class="glass-card ege-hero">
+        <div class="card-head">
+          <div class="card-title"><span class="mini-dot blue"></span>Профиль · egge.fun</div>
+          <span class="badge" id="overviewEgeBadge">Не подключено</span>
+        </div>
+        <div id="overviewEgeContent" class="empty">
+          Войди во вкладке <b>«egge.fun»</b>, чтобы подтягивать прогресс по заданиям <code>ege_pro</code>.
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-title"><span class="mini-dot indigo"></span>Сегодня</div>
+          <span class="badge" id="todayPlanCount">0</span>
+        </div>
+        <div id="todayPlanList" class="empty">На сегодня записей нет — добавь во вкладке «План».</div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-title"><span class="mini-dot blue"></span>Читаю сейчас</div>
+          <span class="badge" id="booksInProgressCount">0</span>
+        </div>
+        <div id="booksInProgressList" class="empty">Пока нет книг в процессе</div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-title"><span class="mini-dot green"></span>Прочитано (100%)</div>
+          <span class="badge" id="booksDoneCount">0</span>
+        </div>
+        <div id="booksDoneList" class="empty">Пока нет завершённых книг</div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-title"><span class="mini-dot orange"></span>Последний пробник</div>
+          <span class="badge" id="lastTestBadge">Нет данных</span>
+        </div>
+        <div id="lastTestDetails" class="empty">Добавь результат во вкладке «Книги»</div>
+      </div>
+    </section>
+
+    <!-- ПЛАН -->
+    <section id="tab-plan" class="tab-panel">
+      <div class="glass-card">
+        <div class="card-head"><div class="card-title">Новое занятие</div></div>
+        <div class="form-grid">
+          <div class="form-row">
+            <select id="planSubject">
+              <option value="Математика (профиль)">Математика (профиль)</option>
+              <option value="Информатика">Информатика</option>
+              <option value="Русский язык">Русский язык</option>
+              <option value="Другое">Другое</option>
+            </select>
+            <input id="planHours" type="number" step="0.5" min="0" inputmode="decimal" placeholder="Часы" />
+          </div>
+          <input id="planTopic" type="text" placeholder="Тема или заметка" />
+          <div class="form-row">
+            <input id="planDate" type="date" />
+            <button class="primary" id="addPlanBtn">+ Добавить</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-title">История занятий</div>
+          <span class="badge" id="planListCount">0</span>
+        </div>
+        <div id="planList" class="empty">Записей пока нет</div>
+      </div>
+    </section>
+
+    <!-- КНИГИ И ПРОБНИКИ -->
+    <section id="tab-books" class="tab-panel">
+      <div class="glass-card">
+        <div class="card-head"><div class="card-title">Добавить книгу</div></div>
+        <div class="form-grid">
+          <input id="bookTitle" type="text" placeholder="Название книги" />
+          <div class="form-row">
+            <input id="bookCurrent" type="number" min="0" inputmode="numeric" placeholder="Прочитано стр." />
+            <input id="bookTotal" type="number" min="1" inputmode="numeric" placeholder="Всего стр." />
+          </div>
+          <button class="primary" id="addBookBtn">+ Добавить книгу</button>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head"><div class="card-title">Литература</div></div>
+        <div id="booksManageList" class="empty">Книг пока нет</div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head"><div class="card-title">Добавить пробник</div></div>
+        <div class="form-grid">
+          <div class="form-row">
+            <select id="testSubject">
+              <option value="Математика (профиль)">Математика (профиль)</option>
+              <option value="Информатика">Информатика</option>
+              <option value="Русский язык">Русский язык</option>
+            </select>
+            <input id="testScore" type="number" min="0" max="100" inputmode="numeric" placeholder="Балл (0–100)" />
+          </div>
+          <div class="form-row">
+            <input id="testDate" type="date" />
+            <button class="primary" id="addTestBtn">+ Сохранить</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head"><div class="card-title">Результаты пробников</div></div>
+        <div id="testsList" class="empty">Пробников пока нет</div>
+      </div>
+    </section>
+
+    <!-- EGGE.FUN -->
+    <section id="tab-ege" class="tab-panel">
+      <div class="glass-card ege-hero">
+        <div class="card-head">
+          <div class="card-title">API · ege.easysdam.ru</div>
+          <span class="badge" id="egeAuthBadge">Нет токена</span>
+        </div>
+        <p class="empty" style="margin:0 0 12px;">
+          Токен хранится только локально на этом устройстве.
+        </p>
+        <div class="form-grid">
+          <input id="egeLogin" type="text" autocomplete="username" placeholder="Логин" />
+          <input id="egePassword" type="password" autocomplete="current-password" placeholder="Пароль" />
+          <div class="form-row">
+            <button class="primary" id="egeLoginBtn">Войти</button>
+            <button id="egeFetchBtn">↻ Загрузить</button>
+          </div>
+          <div class="form-row">
+            <input id="egeSubjectId" type="text" value="ege_pro" placeholder="subject_id" />
+            <button class="danger" id="egeLogoutBtn">Выйти</button>
+          </div>
+        </div>
+        <div id="egeStatusMsg" class="status-msg"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head"><div class="card-title">Ручной access_token</div></div>
+        <div class="form-grid">
+          <textarea id="egeManualToken" rows="2" placeholder="Вставь готовый токен сюда..."></textarea>
+          <button id="egeSaveTokenBtn">Сохранить токен</button>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-title">Прогресс по заданиям</div>
+          <span class="badge" id="egeUpdatedBadge">—</span>
+        </div>
+        <div id="egeProgressView" class="empty">Данных пока нет. Нажми «Войти» или «Загрузить».</div>
+        <pre id="egeRawJson" class="raw-json" style="display:none;"></pre>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Glass Tab Bar -->
+  <div class="tabbar-wrap">
+    <nav class="tabbar">
+      <button class="active" data-tab="overview"><span class="ico">◉</span><span>Общее</span></button>
+      <button data-tab="plan"><span class="ico">▦</span><span>План</span></button>
+      <button data-tab="books"><span class="ico">◧</span><span>Книги</span></button>
+      <button data-tab="ege"><span class="ico">◎</span><span>egge.fun</span></button>
+    </nav>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://tueotfbcgvpifhqszxlx.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_7pHtjTEwd8EMDnaVKUI1BA_GK99Jk8V';
+    const TABLE = 'tracker_state';
+    const ROW_ID = 'main';
+    const STORAGE_KEY = 'ege_2028_tracker_state_v2';
+
+    const EGE_API_BASE = 'https://ege.easysdam.ru';
+    const EGE_TOKEN_KEY = 'ege_easysdam_token_v1';
+    const EGE_CACHE_KEY = 'ege_easysdam_progress_v1';
+
+    const DEFAULT_STATE = {
+      plans: [
+        { id: 'p1', date: '2026-12-14', subject: 'Русский язык', topic: 'Русский + Книга (смена) · план 6.5 ч', hours: 6.5 },
+        { id: 'p2', date: '2026-12-15', subject: 'Информатика', topic: 'Код (№ 1–17) + Книга · план 7.5 ч', hours: 2.5 },
+        { id: 'p3', date: '2026-12-16', subject: 'Математика (профиль)', topic: 'Математика + Книга (смена) · план 6.5 ч', hours: 6.5 },
+        { id: 'p4', date: '2026-12-17', subject: 'Информатика', topic: '№ 19–25 · план 7.5 ч', hours: 0.5 }
+      ],
+      books: [
+        { id: 'b1', title: '«Капитанская дочка» (Пушкин)', current: 95, total: 95 },
+        { id: 'b2', title: '«Обломов» (Гончаров)', current: 0, total: 520 },
+        { id: 'b3', title: '«Отцы и дети» (Тургенев)', current: 0, total: 240 },
+        { id: 'b4', title: '«Преступление и наказание»', current: 36, total: 541 },
+        { id: 'b5', title: '«Война и мир» (Толстой)', current: 0, total: 1300 },
+        { id: 'b6', title: '«Судьба человека» (Шолохов)', current: 0, total: 35 },
+        { id: 'b7', title: '«Матрёнин двор» (Солженицын)', current: 0, total: 40 },
+        { id: 'b8', title: '«Уроки французского» (Распутин)', current: 0, total: 30 },
+        { id: 'b9', title: '«Телеграмма» (Паустовский)', current: 0, total: 15 }
+      ],
+      tests: [
+        { id: 't1', date: '2026-12-16', subject: 'Математика (профиль)', score: 70 },
+        { id: 't2', date: '2026-12-16', subject: 'Русский язык', score: 34 }
+      ]
+    };
+
+    let state = loadLocal();
+    let saveTimer = null;
+
+    function isEmptyState(s) {
+      return !s || (
+        (!s.plans || s.plans.length === 0) &&
+        (!s.books || s.books.length === 0) &&
+        (!s.tests || s.tests.length === 0)
+      );
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        if (isEmptyState(parsed)) return structuredClone(DEFAULT_STATE);
+        return {
+          plans: Array.isArray(parsed.plans) ? parsed.plans : [],
+          books: Array.isArray(parsed.books) ? parsed.books : [],
+          tests: Array.isArray(parsed.tests) ? parsed.tests : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function setSyncStatus(text, type = '') {
+      const el = document.getElementById('syncBadge');
+      el.innerHTML = `<span class="status-dot"></span>${escapeHtml(text)}`;
+      el.className = 'status-pill' + (type ? ' ' + type : '');
+    }
+
+    function headers(extra = {}) {
+      return {
+        apikey: SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        ...extra
+      };
+    }
+
+    async function fetchCloud() {
+      setSyncStatus('Синхронизация...');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?id=eq.${ROW_ID}&select=data`, {
+          method: 'GET',
+          headers: headers()
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        if (rows.length > 0 && rows[0].data && !isEmptyState(rows[0].data)) {
+          state = {
+            plans: Array.isArray(rows[0].data.plans) ? rows[0].data.plans : [],
+            books: Array.isArray(rows[0].data.books) ? rows[0].data.books : [],
+            tests: Array.isArray(rows[0].data.tests) ? rows[0].data.tests : []
+          };
+          saveLocal();
+          render();
+          setSyncStatus('В облаке', 'ok');
+        } else {
+          await pushCloud();
+        }
+      } catch (e) {
+        console.error('Supabase GET error:', e);
+        setSyncStatus('Локально', 'err');
+      }
+    }
+
+    async function pushCloud() {
+      saveLocal();
+      setSyncStatus('Сохраняю...');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?on_conflict=id`, {
+          method: 'POST',
+          headers: headers({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+          body: JSON.stringify({ id: ROW_ID, data: state })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setSyncStatus('В облаке', 'ok');
+      } catch (e) {
+        console.error('Supabase POST error:', e);
+        setSyncStatus('Офлайн', 'err');
+      }
+    }
+
+    function scheduleSave() {
+      saveLocal();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(pushCloud, 500);
+    }
+
+    // ===== EGGE.FUN API =====
+    function getEgeToken() {
+      try { return localStorage.getItem(EGE_TOKEN_KEY) || ''; } catch { return ''; }
+    }
+    function setEgeToken(tok) {
+      try {
+        if (tok) localStorage.setItem(EGE_TOKEN_KEY, tok);
+        else localStorage.removeItem(EGE_TOKEN_KEY);
+      } catch {}
+      renderEge();
+    }
+    function getEgeCache() {
+      try {
+        const raw = localStorage.getItem(EGE_CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+    function setEgeCache(obj) {
+      try {
+        if (obj) localStorage.setItem(EGE_CACHE_KEY, JSON.stringify(obj));
+        else localStorage.removeItem(EGE_CACHE_KEY);
+      } catch {}
+      renderEge();
+    }
+    function showEgeMsg(text, type = 'ok') {
+      const el = document.getElementById('egeStatusMsg');
+      el.textContent = text;
+      el.className = 'status-msg show ' + type;
+    }
+
+    async function egeLogin() {
+      const login = document.getElementById('egeLogin').value.trim();
+      const password = document.getElementById('egePassword').value;
+      if (!login || !password) return showEgeMsg('Введи логин и пароль', 'err');
+      showEgeMsg('Отправляю POST /api/login...', 'ok');
+      try {
+        const res = await fetch(`${EGE_API_BASE}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ login, password })
+        });
+        const text = await res.text();
+        let data = {};
+        try { data = JSON.parse(text); } catch {}
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${data.detail || data.message || text || 'Ошибка входа'}`);
+        }
+        const token = data.access_token;
+        if (!token) throw new Error('В ответе нет поля access_token');
+        setEgeToken(token);
+        showEgeMsg('Вход выполнен. Загружаю прогресс...', 'ok');
+        await fetchEgeProgress();
+      } catch (e) {
+        console.error('EGE login error:', e);
+        showEgeMsg('Ошибка входа: ' + e.message, 'err');
+      }
+    }
+
+    async function fetchEgeProgress() {
+      const token = getEgeToken();
+      if (!token) {
+        showEgeMsg('Сначала войди или вставь access_token вручную.', 'err');
+        return;
+      }
+      const subjectId = (document.getElementById('egeSubjectId').value || 'ege_pro').trim();
+      showEgeMsg(`Запрашиваю ${subjectId}...`, 'ok');
+
+      const tryAuth = async (authVal) => fetch(
+        `${EGE_API_BASE}/api/profile?subject_id=${encodeURIComponent(subjectId)}`,
+        { method: 'GET', headers: { Authorization: authVal } }
+      );
+
+      try {
+        let res = await tryAuth(token.startsWith('Bearer ') ? token : `Bearer ${token}`);
+        if (res.status === 401 && !token.startsWith('Bearer ')) {
+          res = await tryAuth(token);
+        }
+        const text = await res.text();
+        let data = {};
+        try { data = JSON.parse(text); } catch {}
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${data.detail || data.message || text}`);
+        }
+        setEgeCache({
+          subjectId,
+          updatedAt: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+          progress: data.progress !== undefined ? data.progress : data,
+          raw: data
+        });
+        showEgeMsg(`Прогресс ${subjectId} обновлён.`, 'ok');
+      } catch (e) {
+        console.error('EGE profile error:', e);
+        showEgeMsg('Ошибка загрузки профиля: ' + e.message, 'err');
+      }
+    }
+
+    function renderEge() {
+      const token = getEgeToken();
+      const cache = getEgeCache();
+
+      const authBadge = document.getElementById('egeAuthBadge');
+      authBadge.textContent = token ? 'Активен' : 'Нет токена';
+      authBadge.className = 'badge' + (token ? ' ok' : '');
+
+      const overviewBadge = document.getElementById('overviewEgeBadge');
+      const overviewContent = document.getElementById('overviewEgeContent');
+      const view = document.getElementById('egeProgressView');
+      const rawEl = document.getElementById('egeRawJson');
+      const updBadge = document.getElementById('egeUpdatedBadge');
+
+      if (!cache) {
+        overviewBadge.textContent = token ? 'Ждёт обновления' : 'Не подключено';
+        overviewBadge.className = 'badge';
+        overviewContent.innerHTML = token
+          ? 'Токен сохранён — нажми <b>«↻ Обновить ege_pro»</b>.'
+          : 'Войди во вкладке <b>«egge.fun»</b>, чтобы подтягивать прогресс по <code>ege_pro</code>.';
+        updBadge.textContent = '—';
+        view.textContent = 'Данных пока нет. Нажми «Войти» или «Загрузить».';
+        rawEl.style.display = 'none';
+        return;
+      }
+
+      overviewBadge.textContent = `${cache.subjectId} · ${cache.updatedAt}`;
+      overviewBadge.className = 'badge ok';
+      updBadge.textContent = cache.updatedAt;
+
+      const prog = cache.progress;
+      rawEl.style.display = 'block';
+      rawEl.textContent = JSON.stringify(cache.raw, null, 2);
+
+      if (typeof prog === 'string' || typeof prog === 'number') {
+        const html = `<div class="list-item"><div class="item-main"><div class="item-title">${escapeHtml(String(prog))}</div><div class="item-meta">${escapeHtml(cache.subjectId)}</div></div></div>`;
+        overviewContent.innerHTML = html;
+        view.innerHTML = html;
+      } else if (prog && typeof prog === 'object') {
+        const entries = Array.isArray(prog) ? prog.map((v, i) => [i + 1, v]) : Object.entries(prog);
+        const chips = entries.slice(0, 30).map(([k, v]) => {
+          const valStr = typeof v === 'object' ? JSON.stringify(v) : String(v);
+          return `<div class="task-chip"><div class="t-num">№ ${escapeHtml(String(k))}</div><div class="t-val">${escapeHtml(valStr)}</div></div>`;
+        }).join('');
+        overviewContent.innerHTML = `<div class="task-grid">${chips}</div>`;
+        view.innerHTML = `<div class="task-grid">${chips}</div>`;
+      } else {
+        overviewContent.textContent = 'Получен пустой прогресс.';
+        view.textContent = 'Получен пустой прогресс.';
+      }
+    }
+
+    function updateDates() {
+      const now = new Date();
+      document.getElementById('todayBadge').textContent =
+        now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+      const target = new Date('2028-05-29T00:00:00');
+      const diff = Math.max(0, Math.ceil((target - now) / (1000 * 60 * 60 * 24)));
+      document.getElementById('daysLeft').textContent = String(diff);
+
+      const iso = now.toISOString().slice(0, 10);
+      if (!document.getElementById('planDate').value) document.getElementById('planDate').value = iso;
+      if (!document.getElementById('testDate').value) document.getElementById('testDate').value = iso;
+    }
+
+    function render() {
+      const totalHours = state.plans.reduce((sum, p) => sum + (Number(p.hours) || 0), 0);
+      document.getElementById('totalHours').textContent = totalHours.toFixed(1).replace('.', ',');
+      document.getElementById('totalPlans').textContent = `${state.plans.length} записей в плане`;
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const todayPlans = state.plans.filter(p => p.date === todayIso);
+      document.getElementById('todayPlanCount').textContent = String(todayPlans.length);
+      document.getElementById('todayPlanList').innerHTML = todayPlans.length
+        ? todayPlans.map(p => `<div class="list-item">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(p.subject)}</div>
+              <div class="item-meta">${escapeHtml(p.topic || 'Без темы')}</div>
+            </div>
+            <div class="inline-controls">
+              <input class="inline-num" type="number" step="0.5" min="0" inputmode="decimal"
+                value="${Number(p.hours) || 0}"
+                onchange="updatePlanHours('${p.id}', this.value)" />
+              <span class="unit">ч</span>
+            </div>
+          </div>`).join('')
+        : 'На сегодня записей нет — добавь во вкладке «План».';
+
+      const inProg = state.books.filter(b => b.current > 0 && b.current < b.total);
+      const done = state.books.filter(b => b.current >= b.total);
+      document.getElementById('booksInProgressCount').textContent = String(inProg.length);
+      document.getElementById('booksDoneCount').textContent = String(done.length);
+
+      document.getElementById('booksInProgressList').innerHTML = inProg.length
+        ? inProg.map(b => {
+            const pct = Math.min(100, Math.round((b.current / b.total) * 100));
+            return `<div class="list-item"><div class="item-main">
+              <div class="item-title">${escapeHtml(b.title)}</div>
+              <div class="item-meta">${b.current} / ${b.total} стр. · ${pct}%</div>
+              <div class="progress-track"><div class="progress-fill blue" style="width:${pct}%"></div></div>
+            </div></div>`;
+          }).join('')
+        : 'Пока нет книг в процессе';
+
+      document.getElementById('booksDoneList').innerHTML = done.length
+        ? done.map(b => `<div class="list-item"><div class="item-main"><div class="item-title">${escapeHtml(b.title)}</div><div class="item-meta">${b.total} стр. · 100%</div></div></div>`).join('')
+        : 'Пока нет завершённых книг';
+
+      const sortedTests = [...state.tests].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (sortedTests.length) {
+        const lastDate = sortedTests[0].date;
+        const latest = sortedTests.filter(t => t.date === lastDate);
+        document.getElementById('lastTestBadge').textContent = lastDate || `${sortedTests[0].score} б.`;
+        document.getElementById('lastTestDetails').innerHTML = latest.map(t =>
+          `<div class="list-item"><div class="item-main">
+            <div class="item-title">${escapeHtml(t.subject)}</div>
+            <div class="item-meta">${t.date || 'Без даты'}</div>
+          </div><span class="badge ok">${t.score} б.</span></div>`
+        ).join('');
+      } else {
+        document.getElementById('lastTestBadge').textContent = 'Нет данных';
+        document.getElementById('lastTestDetails').textContent = 'Добавь результат во вкладке «Книги»';
+      }
+
+      document.getElementById('planListCount').textContent = String(state.plans.length);
+      const sortedPlans = [...state.plans].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      document.getElementById('planList').innerHTML = sortedPlans.length
+        ? sortedPlans.map(p => `<div class="list-item">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(p.subject)}</div>
+              <div class="item-meta">${escapeHtml(p.topic || 'Без темы')} · ${p.date || ''}</div>
+            </div>
+            <div class="inline-controls">
+              <input class="inline-num" type="number" step="0.5" min="0" inputmode="decimal"
+                value="${Number(p.hours) || 0}"
+                onchange="updatePlanHours('${p.id}', this.value)" />
+              <span class="unit">ч</span>
+              <button class="danger" onclick="deletePlan('${p.id}')">✕</button>
+            </div>
+          </div>`).join('')
+        : 'Записей пока нет';
+
+      document.getElementById('booksManageList').innerHTML = state.books.length
+        ? state.books.map(b => {
+            const pct = Math.min(100, Math.round((b.current / b.total) * 100));
+            return `<div class="list-item">
+              <div class="item-main">
+                <div class="item-title">${escapeHtml(b.title)}</div>
+                <div class="item-meta">из ${b.total} стр. · ${pct}%</div>
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              </div>
+              <div class="inline-controls">
+                <input class="inline-num" type="number" min="0" max="${b.total}" inputmode="numeric"
+                  value="${Number(b.current) || 0}"
+                  onchange="updateBookCurrent('${b.id}', this.value)" />
+                <button class="danger" onclick="deleteBook('${b.id}')">✕</button>
+              </div>
+            </div>`;
+          }).join('')
+        : 'Книг пока нет';
+
+      document.getElementById('testsList').innerHTML = sortedTests.length
+        ? sortedTests.map(t => `<div class="list-item">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(t.subject)}</div>
+              <div class="item-meta">${t.date || ''}</div>
+            </div>
+            <div class="inline-controls">
+              <input class="inline-num" type="number" min="0" max="100" inputmode="numeric"
+                value="${Number(t.score) || 0}"
+                onchange="updateTestScore('${t.id}', this.value)" />
+              <span class="unit">б.</span>
+              <button class="danger" onclick="deleteTest('${t.id}')">✕</button>
+            </div>
+          </div>`).join('')
+        : 'Пробников пока нет';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    window.updatePlanHours = (id, val) => {
+      const p = state.plans.find(x => x.id === id);
+      if (!p) return;
+      const num = parseFloat(String(val).replace(',', '.'));
+      p.hours = Number.isNaN(num) || num < 0 ? 0 : num;
+      render(); scheduleSave();
+    };
+    window.updateBookCurrent = (id, val) => {
+      const b = state.books.find(x => x.id === id);
+      if (!b) return;
+      const num = parseInt(val, 10);
+      b.current = Number.isNaN(num) || num < 0 ? 0 : Math.min(b.total, num);
+      render(); scheduleSave();
+    };
+    window.updateTestScore = (id, val) => {
+      const t = state.tests.find(x => x.id === id);
+      if (!t) return;
+      const num = parseInt(val, 10);
+      t.score = Number.isNaN(num) || num < 0 ? 0 : Math.min(100, num);
+      render(); scheduleSave();
+    };
+
+    window.deletePlan = id => { state.plans = state.plans.filter(x => x.id !== id); render(); scheduleSave(); };
+    window.deleteBook = id => { state.books = state.books.filter(x => x.id !== id); render(); scheduleSave(); };
+    window.deleteTest = id => { state.tests = state.tests.filter(x => x.id !== id); render(); scheduleSave(); };
+
+    document.getElementById('addPlanBtn').addEventListener('click', () => {
+      const subject = document.getElementById('planSubject').value;
+      const hours = parseFloat(document.getElementById('planHours').value.replace(',', '.'));
+      const topic = document.getElementById('planTopic').value.trim();
+      const date = document.getElementById('planDate').value;
+      if (Number.isNaN(hours) || hours < 0) return alert('Укажи количество часов');
+      state.plans.push({ id: String(Date.now()), subject, hours, topic, date });
+      document.getElementById('planHours').value = '';
+      document.getElementById('planTopic').value = '';
+      render(); scheduleSave();
+    });
+
+    document.getElementById('addBookBtn').addEventListener('click', () => {
+      const title = document.getElementById('bookTitle').value.trim();
+      const current = parseInt(document.getElementById('bookCurrent').value || '0', 10);
+      const total = parseInt(document.getElementById('bookTotal').value || '0', 10);
+      if (!title || !total || total <= 0) return alert('Укажи название и количество страниц');
+      state.books.push({ id: String(Date.now()), title, current: Math.min(Math.max(0, current), total), total });
+      document.getElementById('bookTitle').value = '';
+      document.getElementById('bookCurrent').value = '';
+      document.getElementById('bookTotal').value = '';
+      render(); scheduleSave();
+    });
+
+    document.getElementById('addTestBtn').addEventListener('click', () => {
+      const subject = document.getElementById('testSubject').value;
+      const score = parseInt(document.getElementById('testScore').value || '', 10);
+      const date = document.getElementById('testDate').value;
+      if (Number.isNaN(score) || score < 0 || score > 100) return alert('Укажи балл от 0 до 100');
+      state.tests.push({ id: String(Date.now()), subject, score, date });
+      document.getElementById('testScore').value = '';
+      render(); scheduleSave();
+    });
+
+    document.getElementById('egeLoginBtn').addEventListener('click', egeLogin);
+    document.getElementById('egeFetchBtn').addEventListener('click', fetchEgeProgress);
+    document.getElementById('quickSyncEgeBtn').addEventListener('click', fetchEgeProgress);
+    document.getElementById('egeSaveTokenBtn').addEventListener('click', () => {
+      const tok = document.getElementById('egeManualToken').value.trim();
+      if (!tok) return showEgeMsg('Вставь токен в поле выше.', 'err');
+      setEgeToken(tok);
+      document.getElementById('egeManualToken').value = '';
+      showEgeMsg('Токен сохранён вручную.', 'ok');
+    });
+    document.getElementById('egeLogoutBtn').addEventListener('click', () => {
+      setEgeToken('');
+      setEgeCache(null);
+      showEgeMsg('Токен и кэш очищены.', 'ok');
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', fetchCloud);
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (!confirm('Очистить все данные трекера?')) return;
+      state = { plans: [], books: [], tests: [] };
+      render(); scheduleSave();
+    });
+
+    document.querySelectorAll('.tabbar button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tabbar button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    updateDates();
+    render();
+    renderEge();
+    fetchCloud();
+  </script>
+</body>
+</html>
